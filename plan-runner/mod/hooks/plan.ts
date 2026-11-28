@@ -1,4 +1,4 @@
-import type { Plan, Requirement, Task } from '../types'
+import type { Milestone, Plan, Requirement } from '../types'
 
 // Split a table row into cells; pipes inside `code` or escaped as \| stay in their cell.
 function cells(line: string): string[] {
@@ -18,7 +18,7 @@ function cells(line: string): string[] {
 // undefined when the plan is empty or finished.
 export function parsePlan(slug: string, text: string): Plan | undefined {
   let title = slug
-  const milestones: { id: string; heading: string; tasks: Task[] }[] = []
+  const milestones: Milestone[] = []
   const requirements: Requirement[] = []
   const questions: string[] = []
   let section = ''
@@ -60,11 +60,13 @@ export function parsePlan(slug: string, text: string): Plan | undefined {
     : milestones.find(m => m.tasks.some(t => t.status !== 'Done'))
   if (!current) return undefined
   // Progress line written by plan-runner: "- <date> M1 branch plan/<slug>/m1 → <base>, PR <url>"
-  const pr = [...text.matchAll(/^- \S+ (M\d+) branch \S+ → .*?PR (\S+)/gm)]
-    .filter(x => x[1] === current.id).pop()?.[2]
+  for (const x of text.matchAll(/^- \S+ (M\d+) branch \S+ → .*?PR (\S+)/gm)) {
+    const ms = milestones.find(m => m.id === x[1])
+    if (ms) ms.pr = x[2]
+  }
   return {
-    phase: 'running', slug, title, milestone: current.id, heading: current.heading, tasks: current.tasks,
+    phase: 'running', slug, title, current: current.id, milestones,
     done: all.filter(t => t.status === 'Done').length, total: all.length,
-    activeRef: active?.ref, pr,
+    activeRef: active?.ref,
   }
 }
