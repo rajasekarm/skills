@@ -38,15 +38,19 @@ function fakeRepo(on: any, text: string) {
   on('clock.every', () => ({ value: undefined }))
 }
 
-test('shows the active milestone, its tasks, and the PR, on every surface', async ($, on) => {
+test('shows every milestone, the tasks with status, a running indicator, and the PR, on every surface', async ($, on) => {
   fakeRepo(on, PLAN)
   await $.session.start({ cwd: '/repo', surface: 'desktop', isInteractive: true })
 
   for (const surface of ['terminal', 'desktop', 'vscode', 'mobile'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
-    expect((await ui.find({ type: 'Text', text: /done ·/ }))?.text).toBe('1/3 done · M1: Unknown report ids return 404')
-    expect((await ui.find({ type: 'Text', text: /M1\/T2/ }))?.text).toBe('◎ M1/T2 In review — Return 404 with `a|b` body')
-    expect((await ui.find({ type: 'Text', text: /M1\/T1/ }))?.text).toBe('✓ M1/T1 Done — Add lookup guard')
+    expect((await ui.find({ type: 'Text', text: /^● M1/ }))?.text).toBe('● M1: Unknown report ids return 404 · 1/2')
+    expect((await ui.find({ type: 'Text', text: /^○ M2/ }))?.text).toBe('○ M2: Callers see the error · 0/1')
+    expect((await ui.find({ type: 'Text', text: /M1\/T2/ }))?.text).toMatch(/^[⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏] M1\/T2 In review · Return 404 with `a\|b` body$/)
+    expect((await ui.find({ type: 'Text', text: /tasks$/ }))?.text).toBe(' 1/3 tasks')
+    expect((await ui.find({ type: 'Text', text: /█/ }))?.text).toBe('█'.repeat(7))
+    expect((await ui.find({ type: 'Text', text: /M1\/T1/ }))?.text).toBe('✓ M1/T1 Done · Add lookup guard')
+    expect((await ui.find({ type: 'Text', text: /M2\/T1/ }))?.text).toBe('· M2/T1 Draft · Show error toast')
     expect((await ui.find({ type: 'Link' }))?.text).toBe('https://github.com/o/r/pull/9M1 PR') // kit reports href + label
     await ui.unmount()
   }
