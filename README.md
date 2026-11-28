@@ -101,14 +101,15 @@ What the coordinator does:
 3. Uses a **Workflow** (Claude Code) instead when several Ready tasks touch separate files: they are implemented in parallel git worktrees, then merged and verified one by one.
 4. Re-runs each task's **Verify** itself; a subagent saying "done" is not evidence.
 5. Right after each task passes, updates the plan: Status → Done, plus a Progress line such as
-   `- 2026-11-05 M1/T1 Done — npm test csv → 12 passed (a1b2c3d)`.
+   `- 2026-11-05 M1/T1 Done — npm test csv → 12 passed (committed)`.
    Dependents become Ready only then.
 6. On failure, retries once, then marks the task Blocked with the reason and stops.
 7. At the end of each milestone, runs the Demo and **stops for your acceptance**.
+8. With commit permission (asked once; `auto` implies it): one branch and one PR per milestone, stacked (`plan/<slug>/m1` → base, `m2` → `m1`), one `M1/T2 - <Do>` commit per task. The PR opens as a draft at the first commit with an outcome-first body (requirements, tasks with evidence, Demo) and is marked ready when the Demo passes.
 
-**Auto mode** (`auto`) is for when you planned deeply and want to hand off the rest. The runner works on one branch, `plan/<slug>`, commits each verified task without asking, and continues past a milestone whose Demo passes, logging it as awaiting your acceptance. It still stops on an open decision, a second failure, a Verify it cannot run, or out-of-scope work. It never pushes, opens a PR, or deploys: you review the branch at the end.
+**Auto mode** (`auto`) is for when you planned deeply and want to hand off the rest. The runner commits, pushes, and opens milestone PRs without asking, and continues past a milestone whose Demo passes, logging it as awaiting your acceptance. It still stops on an open decision, a second failure, a Verify it cannot run, or out-of-scope work. It never merges or deploys: you review the PRs at the end.
 
-Rerunning the same command resumes from the plan's Status column. It never pushes, opens PRs, or deploys.
+Rerunning the same command resumes from the plan's Status column and the milestone branch. It never merges or deploys.
 
 Codex: the same loop runs one task at a time; Workflow mode is Claude Code only.
 
