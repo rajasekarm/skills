@@ -1,0 +1,6 @@
+{
+  "name": "plan-panel",
+  "version": "0.1.0",
+  "description": "Pane showing the active plan-runner milestone, its tasks, and the milestone PR",
+  "types": "./types/index.d.ts"
+}
