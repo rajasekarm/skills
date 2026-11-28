@@ -13,6 +13,8 @@ My personal collection of agent skills. Each top-level folder is one skill that 
 
 Run `./install.sh --list` for the live list.
 
+To see the running plan task in the Claude Code status bar (`▶ csv-export · M1/T2 In progress: … · 1/3 done`), set `"statusLine": {"type": "command", "command": "~/.claude/skills/plan-runner/scripts/statusline.sh"}` in `~/.claude/settings.json`.
+
 ## Agents
 
 Agents are workers with their own fresh context and limited tools: they take a brief and return a report. Use one when the job should be independent of the session that did the work (a reviewer) or would flood your main context. Keep anything that needs back-and-forth with you as a skill.
