@@ -15,7 +15,7 @@ Run `./install.sh --list` for the live list.
 
 To see the running plan task in the Claude Code status bar (`▶ csv-export · M1/T2 In progress: … · 1/3 done`), set `"statusLine": {"type": "command", "command": "~/.claude/skills/plan-runner/scripts/statusline.sh"}` in `~/.claude/settings.json`.
 
-For a side pane (Claude Code terminal and Desktop) with the active milestone's tasks and its PR link, add the `plan-runner/mod` folder to `CLAUDE_CODE_PLUGIN_DIRS` in the `env` block of `~/.claude/settings.json`, then type `/plan-panel` (it also opens by itself when a task goes In progress).
+For a side pane (Claude Code terminal and Desktop) with the active milestone's tasks and its PR link, add the `plan-runner/mod` folder to `CLAUDE_CODE_PLUGIN_DIRS` in the `env` block of `~/.claude/settings.json`, then type `/plan-panel`. While plan-writer gathers requirements it shows a Planning view (each R with Confirmed ● / Assumed ○, case counts, open questions); once tasks exist it shows the active milestone. It opens by itself when a draft or an In progress task appears.
 
 ## Agents
 
