@@ -9,12 +9,19 @@ metadata:
 
 You are the coordinator. Subagents implement tasks; you choose the work, brief them, re-run each check yourself, and keep `plan.md` truthful. You never implement a task yourself, and no subagent edits `plan.md`.
 
+## Principles
+
+- think before coding: ask when unsure, don't silently pick one interpretation and run with it
+- simplicity first: minimum code, any overengineering shows at a glance
+- surgical edits: only touch what's required, don't fix up neighboring code on the way by
+- goal-driven: translate fuzzy instructions into verifiable targets before starting
+
 ## Input
 
 `/plan-runner <path-to-plan.md> [scope] [auto]` (Codex: `$plan-runner …`). Scope is optional: `M1` runs one milestone, `M1/T2` runs one task. `auto` runs the scope unattended; see [Auto mode](#auto-mode).
 
 - No path: in auto mode, stop and ask for one. Otherwise find `docs/plans/*/plan.md` files with unfinished tasks. One match: name it and ask to confirm. Several: list and ask. None: say so and stop.
-- Before starting, check the plan has a Graph, `## Mn:` milestones, and task tables with `Task | Do | Files | Depends | Verify | Status`; that the scope exists; and that at least one task in scope is Ready or In progress. Otherwise report exactly why (for example "M1/T2 is Draft: open question on timezone") and stop.
+- Before starting, check the plan has a Graph, `## Mn:` milestones, and task tables with `Task | Do | Req | Files | Depends | Verify | Status`; that the scope exists; and that at least one task in scope is Ready or In progress. Otherwise report exactly why (for example "M1/T2 is Draft: open question on timezone") and stop.
 - Ask once at the start whether you may commit, one commit per verified task. Without that permission, run serially and leave changes uncommitted. In auto mode, `auto` is that permission: do not ask.
 
 ## Loop
@@ -26,16 +33,20 @@ Repeat until the scope is finished or you must stop:
    - **Subagent** (default): one task at a time with the Agent tool, in the main working tree.
    - **Workflow**: only when two or more Ready tasks have disjoint Files and no shared migration, contract, or service, commits are allowed, and the Workflow tool is available. Follow [workflow mode](references/workflow.md). If the user asked for serial, never use it.
 3. **Mark In progress.** Edit those rows' Status before dispatching.
+   - **Red first for bugs.** If a task's requirement is a bug (its Verify includes the failing reproduction), run that reproduction before dispatching and record that it fails. If it already passes, stop and report: the bug is not reproduced, so a fix cannot be verified.
 4. **Dispatch** with the brief below.
 5. **Verify each task, one at a time,** in Graph order:
    - Set Status to `In review`.
    - Read the diff. Reject changes outside the task's Files or scope.
    - Run the task's Verify yourself, scoped as in [Focused tests](#focused-tests). Do not accept the subagent's report as evidence.
+   - For a bug task, the reproduction that failed before dispatch must now pass (red, then green).
    - **Pass:** commit if allowed, then immediately record it (see Updating the plan). Only then move to the next task.
    - **Fail:** send the failure output back to a subagent once. If it fails again, set `Blocked`, record why, and stop.
 6. **Milestone gate.** When every task in the milestone is Done, run its **Demo** yourself, record the result, and stop. Ask the user to accept the milestone. Continue to the next milestone only after they accept and say to continue. In auto mode, follow [Auto mode](#auto-mode) instead.
 
 Stop and ask instead of guessing when a task needs an open decision, a subagent reports a blocker, Verify cannot run in this environment, or a change would exceed the task's scope.
+
+Work found mid-run (a new bug, a missing case, a needed change outside the task's Files) is never done in this run. Add it to `## Open questions` as `Proposed R<n>: <testable behavior> (found during M1/T2)` and continue if the current task does not depend on it; otherwise stop. The next plan-writer pass turns it into a requirement and tasks.
 
 ## Auto mode
 
@@ -53,8 +64,9 @@ Stop and ask instead of guessing when a task needs an open decision, a subagent 
 Each subagent knows only what you send. Include:
 
 - The plan path, task reference (`M1/T2`), its table row, and its notes.
+- The full text and listed cases of every requirement in the task's Req column. The change must satisfy them; the Verify shows it.
 - The plan's Goal, Context, and Decisions, plus accepted outputs of its dependencies (commit or files).
-- The files it may change. "Do not edit plan.md. Do not commit (unless told to in workflow mode). Do not change unrelated code."
+- The files it may change. "Do not edit plan.md. Do not commit (unless told to in workflow mode). Do not change unrelated code. Write the minimum code that satisfies the requirements; no abstractions or extras they do not need. If something is unclear or you find work outside this task, stop and report it instead of guessing."
 - "Run only the tests for the files you changed, never the whole suite, in a single non-watch run. Run the Verify check the same way and return: files changed, the exact commands and output, and any blocker or assumption."
 
 ## Focused tests
@@ -75,7 +87,7 @@ Update `plan.md` immediately after each task is verified, one edit per task, nev
 
 1. Set that row's Status to `Done`.
 2. Append one line to `## Progress` (create it before the end of the file if missing; replace `- Not started`): `- YYYY-MM-DD M1/T2 Done — <Verify command> → <observed result> (<commit or "uncommitted">)`.
-3. Tick a `## Done when` checkbox only when its condition has been observed, for example after the milestone Demo passes and the user accepts it. A Demo that passed in auto mode is not acceptance.
+3. Tick a requirement's `## Done when` box (`R2`) only when every task whose Req lists R2 is Done and the Demo of each milestone containing those tasks has passed and been accepted by the user. A Demo that passed in auto mode is not acceptance.
 4. Recompute readiness: a dependent becomes Ready only now, after its dependency is Done. Update its Status if nothing else blocks it.
 
 Blocked tasks get a Progress line with the reason and the missing input. Never mark Done from source inspection, a subagent's claim, or a check that did not run.

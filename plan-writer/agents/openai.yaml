@@ -1,4 +1,4 @@
 interface:
   display_name: "Plan Writer"
-  short_description: "One-file plans with milestones, task graph, and checks"
-  default_prompt: "Use $plan-writer to write one plan.md with a goal, a dependency graph, milestones with demos, and per-milestone task tables with dependencies and concrete verification."
+  short_description: "Requirements, clarification, then one plan.md with milestones, task graph, and checks"
+  default_prompt: "Use $plan-writer to turn this into numbered requirements, ask me about anything ambiguous, then write one plan.md with a goal, a dependency graph, milestones with demos, and per-milestone task tables where every task satisfies a requirement and has concrete verification."

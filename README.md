@@ -4,12 +4,11 @@ My personal collection of agent skills. Each top-level folder is one skill that 
 
 | Skill | What it does | Invoke |
 | --- | --- | --- |
-| [plan-writer](plan-writer/SKILL.md) | Write one focused `plan.md`: goal, dependency graph, milestones with demos, and tasks with concrete checks. Planning only. | Claude: `/plan-writer` · Codex: `$plan-writer` |
+| [plan-writer](plan-writer/SKILL.md) | Turn a discussion, bug, or ticket into numbered requirements, clarify every ambiguous case with you, then write one `plan.md` where every task satisfies a requirement and has a concrete check. Planning only. | Claude: `/plan-writer` · Codex: `$plan-writer` |
 | [plan-runner](plan-runner/SKILL.md) | Execute a `plan.md`: the main agent coordinates, subagents implement, every task is re-verified and recorded in the plan. | Claude: `/plan-runner <plan.md>` · Codex: `$plan-runner <plan.md>` |
 | [learning-lens](learning-lens/SKILL.md) | Clarify what you want to learn from a project idea and scope the smallest useful experiment. | Claude: `/learning-lens` · Codex: `$learning-lens` |
 | [knowledge-buckets](knowledge-buckets/SKILL.md) | Keep one file per domain with four buckets: facts (memorize vs. look up), procedures, a 12-box mental model, and a questions log that only grows. | Claude: `/knowledge-buckets` · Codex: `$knowledge-buckets` |
 | [opportunity-discovery](opportunity-discovery/SKILL.md) | Staff engineer's companion: gather system, user, org, and industry signals and rank the top 3 things to build next, with evidence. | Claude: `/opportunity-discovery` · Codex: `$opportunity-discovery` |
-| [requirement-cases](requirement-cases/SKILL.md) | Turn a raw requirement (Slack, ticket) into numbered requirements and every happy, negative, data, and non-functional case, grounded in the repo, before planning. | Claude: `/requirement-cases` · Codex: `$requirement-cases` |
 | [first-principles](first-principles/SKILL.md) | Reason from first principles: state the function, split assumptions into real constraints and inherited conventions, challenge each, size the fundamentals, and rebuild alternatives. | Claude: `/first-principles` · Codex: `$first-principles` |
 
 Run `./install.sh --list` for the live list.
