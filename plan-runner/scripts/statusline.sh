@@ -11,7 +11,16 @@ for plan in "$root"/docs/plans/*/plan.md; do
   out=$(awk -v slug="$(basename "$(dirname "$plan")")" '
     /^## M[0-9]+:/ { m = substr($2, 1, length($2) - 1) }
     /^\| *T[0-9]+ *\|/ {
-      n = split($0, f, "|"); st = f[n-1]; gsub(/^ +| +$/, "", st)
+      # Hide pipes inside `code` or escaped as \| so they do not split cells.
+      line = ""; q = 0
+      for (i = 1; i <= length($0); i++) {
+        c = substr($0, i, 1)
+        if (c == "`") q = !q
+        if (c == "\\" && substr($0, i + 1, 1) == "|") { line = line "\001"; i++; continue }
+        line = line ((c == "|" && q) ? "\001" : c)
+      }
+      n = split(line, f, "|"); st = f[n-1]; gsub(/^ +| +$/, "", st)
+      gsub(/\001/, "|", f[3])
       id = f[2]; gsub(/ /, "", id); total++
       if (st == "Done") done++
       if (!active && (st == "In progress" || st == "In review")) {
