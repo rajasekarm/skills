@@ -2,13 +2,13 @@
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "plan-writer",
   "version": "1.0.0",
-  "description": "Write one focused plan.md with milestones, a dependency graph, and verifiable tasks, grounded in repository evidence.",
+  "description": "Turn a discussion, bug, or ticket into numbered requirements, clarify every ambiguous case, then write one plan.md whose milestones and verifiable tasks each satisfy a requirement.",
   "author": {
     "name": "rajasekarm",
     "url": "https://github.com/rajasekarm"
   },
   "repository": "https://github.com/rajasekarm/skills",
-  "keywords": ["planning", "milestones", "tasks", "dependencies", "roadmap"],
+  "keywords": ["requirements", "edge-cases", "planning", "milestones", "tasks", "dependencies", "roadmap"],
   "skills": [
     "./"
   ]
