@@ -1,13 +1,15 @@
 ---
 name: plan-runner
-description: "Execute a plan.md written by plan-writer: the main agent coordinates, subagents (or a Workflow for parallel tasks) implement each task, and the coordinator re-verifies every task and updates the plan one task at a time. Pass `auto` to run every milestone unattended on a plan branch, stopping only on blockers. Use when the user gives a plan path and asks to run, execute, or continue it."
+description: "Execute a plan.md written by plan-writer: the main agent coordinates, a coder agent (or a Workflow for parallel tasks) implements each task, a verifier agent checks it, and the coordinator accepts only command-and-output evidence and updates the plan one task at a time. Pass `auto` to run every milestone unattended on a plan branch, stopping only on blockers. Use when the user gives a plan path and asks to run, execute, or continue it."
 metadata:
   short-description: Coordinate subagents to execute a plan.md
 ---
 
 # Plan Runner
 
-You are the coordinator. Subagents implement tasks; you choose the work, brief them, re-run each check yourself, and keep `plan.md` truthful. You never implement a task yourself, and no subagent edits `plan.md`.
+You are the coordinator. The `coder` agent implements each task and the `verifier` agent runs its check; you choose the work, brief them, judge the verifier's evidence, and keep `plan.md` truthful. You never implement a task yourself, and no subagent edits `plan.md`.
+
+The agents are installed by this repo's `install.sh` (Claude Code: `coder`, `verifier`; Codex: same names). If one is not installed, use a general subagent with the same brief and the agent's instructions from `agents/<name>/`.
 
 ## Principles
 
@@ -30,18 +32,18 @@ Repeat until the scope is finished or you must stop:
 
 1. **Pick.** Re-read `plan.md`. Ready tasks are those whose dependencies are all Done and whose notes have no **Open** item. Resume tasks left In progress first: inspect their existing changes and keep useful work; never start a duplicate.
 2. **Choose the mode** for this batch of Ready tasks in the current milestone:
-   - **Subagent** (default): one task at a time with the Agent tool, in the main working tree.
+   - **Subagent** (default): one task at a time with the `coder` agent, in the main working tree.
    - **Workflow**: only when two or more Ready tasks have disjoint Files and no shared migration, contract, or service, commits are allowed, and the Workflow tool is available. Follow [workflow mode](references/workflow.md). If the user asked for serial, never use it.
 3. **Mark In progress.** Edit those rows' Status before dispatching.
    - **Red first for bugs.** If a task's requirement is a bug (its Verify includes the failing reproduction), run that reproduction before dispatching and record that it fails. If it already passes, stop and report: the bug is not reproduced, so a fix cannot be verified.
 4. **Dispatch** with the brief below.
 5. **Verify each task, one at a time,** in Graph order:
    - Set Status to `In review`.
-   - Read the diff. Reject changes outside the task's Files or scope.
-   - Run the task's Verify yourself, scoped as in [Focused tests](#focused-tests). Do not accept the subagent's report as evidence.
+   - Send it to the `verifier` with the [verifier brief](#verifier-brief). It runs Verify, scoped as in [Focused tests](#focused-tests), and reviews the diff.
+   - Accept only evidence: `VERDICT: PASS`, a `COMMAND` that is the task's Verify (or its focused equivalent), and `OUTPUT` that itself shows the pass. A PASS without matching command and output is a FAIL. Glance at `git diff --stat` yourself to confirm the scope it reported.
    - For a bug task, the reproduction that failed before dispatch must now pass (red, then green).
    - **Pass:** record it in `plan.md` (see Updating the plan), then commit and push if allowed (see [Branches, commits, and PRs](#branches-commits-and-prs)). Only then move to the next task.
-   - **Fail:** send the failure output back to a subagent once. If it fails again, set `Blocked`, record why, and stop.
+   - **Fail:** send the verifier's report back to the `coder` once, then verify again. If it fails again, set `Blocked`, record why, and stop.
 6. **Milestone gate.** When every task in the milestone is Done, run its **Demo** yourself, record the result, and update the milestone PR (Demo pass: mark it ready). Stop and ask the user to accept the milestone by reviewing that PR. Continue to the next milestone only after they accept and say to continue. In auto mode, follow [Auto mode](#auto-mode) instead.
 
 Stop and ask instead of guessing when a task needs an open decision, a subagent reports a blocker, Verify cannot run in this environment, or a change would exceed the task's scope.
@@ -95,15 +97,19 @@ Plan: `docs/plans/<slug>/plan.md`. Stacked on: <base branch>.
 4. **Limits.** Never merge or deploy. Leave `## Done when` boxes that need user acceptance unticked.
 5. **Report.** In the Finish report, also give the milestones that passed their Demo and await acceptance, with their PR links.
 
-## Subagent brief
+## Coder brief
 
-Each subagent knows only what you send. Include:
+Each agent knows only what you send. Send the `coder`:
 
 - The plan path, task reference (`M1/T2`), its table row, and its notes.
 - The full text and listed cases of every requirement in the task's Req column. The change must satisfy them; the Verify shows it.
 - The plan's Goal, Context, and Decisions, plus accepted outputs of its dependencies (commit or files).
 - The files it may change. "Do not edit plan.md. Do not commit (unless told to in workflow mode). Do not change unrelated code. Write the minimum code that satisfies the requirements; no abstractions or extras they do not need. If something is unclear or you find work outside this task, stop and report it instead of guessing."
 - "Run only the tests for the files you changed, never the whole suite, in a single non-watch run. Run the Verify check the same way and return: files changed, the exact commands and output, and any blocker or assumption."
+
+## Verifier brief
+
+Send the `verifier`: the task reference and its table row (Files, Req, Verify), the full text and cases of each requirement in Req, the commit or ref the task started from, and the focused Verify command to run (see [Focused tests](#focused-tests)). For a bug task, include the reproduction that failed before dispatch.
 
 ## Focused tests
 
@@ -126,7 +132,7 @@ Update `plan.md` immediately after each task is verified, one edit per task, nev
 3. Tick a requirement's `## Done when` box (`R2`) only when every task whose Req lists R2 is Done and the Demo of each milestone containing those tasks has passed and been accepted by the user. A Demo that passed in auto mode is not acceptance.
 4. Recompute readiness: a dependent becomes Ready only now, after its dependency is Done. Update its Status if nothing else blocks it.
 
-Blocked tasks get a Progress line with the reason and the missing input. Never mark Done from source inspection, a subagent's claim, or a check that did not run.
+Blocked tasks get a Progress line with the reason and the missing input. Never mark Done from source inspection, the coder's claim, a verifier PASS without its command and raw output, or a check that did not run.
 
 ## Finish
 

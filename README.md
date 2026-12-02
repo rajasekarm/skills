@@ -21,18 +21,26 @@ For a side pane (Claude Code terminal and Desktop) with the active milestone's t
 
 Agents are workers with their own fresh context and limited tools: they take a brief and return a report. Use one when the job should be independent of the session that did the work (a reviewer) or would flood your main context. Keep anything that needs back-and-forth with you as a skill.
 
-No agents yet. The format and `install.sh` support are kept for when one is added.
+Skills say what to do; agents do it, each on a model sized to the job. The main session stays the architect (plan-writer runs there, because it talks to you).
 
-Each agent is a folder under `agents/` with a thin wrapper per host and no rules of its own:
+| Agent | Claude Code | Codex | Used by | Job |
+|---|---|---|---|---|
+| [code-explorer](agents/code-explorer/) | haiku, read-only | `code_explorer`, `gpt-6-luna` | plan-writer | Read code, return facts tagged Confirmed (`file:line`) or Assumed |
+| [coder](agents/coder/) | opus | `gpt-6.2-sol` | plan-runner | Implement one task inside its Files |
+| [verifier](agents/verifier/) | opus | `gpt-6.2-sol` | plan-runner | Run Verify, review the diff, return PASS/FAIL with command and raw output |
+
+Claude Code agents get a tool allowlist (code-explorer and verifier cannot edit). Codex subagents inherit the parent session's sandbox, so there the read-only rules are instructions only.
+
+Each agent is a folder under `agents/` with one file per host:
 
 ```text
 agents/<agent>/
-  claude.md    # Claude Code agent: frontmatter (name, description, tools) + "follow the <skill> skill"
-  codex.toml   # Codex custom agent: name, description, developer_instructions pointing at the same skill
+  claude.md    # Claude Code agent: frontmatter (name, description, model, tools) + instructions
+  codex.toml   # Codex custom agent: name, description, model, developer_instructions (install.sh copies it: Codex ignores symlinked agent files)
   requires     # skills this agent needs, one per line; install.sh installs them with the agent
 ```
 
-The rules live once, in the skill, so fixing the skill fixes the agent on both hosts. Use the skill directly when you want back-and-forth; use the agent when you only want the result, for example from `plan-runner` or in parallel with other work.
+When an agent follows a skill's rules, point at the skill instead of copying them. The three agents above have no skill of their own, so their instructions live in the agent files: keep `claude.md` and `codex.toml` in sync. Use the skill directly when you want back-and-forth; use the agent when you only want the result, for example from `plan-runner` or in parallel with other work.
 
 In Claude Code, ask for an agent by name or check it with `/agents`. In Codex, ask Codex to spawn it by name.
 
@@ -49,7 +57,7 @@ you review and edit plan.md
 you ──► /plan-runner docs/plans/csv-export/plan.md
           │  main agent = coordinator
           │  for each Ready task:
-          │    mark In progress → subagent implements → coordinator re-runs Verify
+          │    mark In progress → coder implements → verifier runs Verify
           │    → mark Done + add a Progress line (one task at a time)
           ▼
 stops at the milestone Demo ──► you accept ──► next milestone
@@ -99,9 +107,9 @@ The plan also has Goal, Context, Done when, Decisions, Open questions, and a Pro
 What the coordinator does:
 
 1. Checks the plan and asks once whether it may commit (one commit per verified task).
-2. Picks Ready tasks and sends each to a **subagent** with a self-contained brief. Subagents never edit `plan.md`.
+2. Picks Ready tasks and sends each to the **coder** agent with a self-contained brief. Agents never edit `plan.md`.
 3. Uses a **Workflow** (Claude Code) instead when several Ready tasks touch separate files: they are implemented in parallel git worktrees, then merged and verified one by one.
-4. Re-runs each task's **Verify** itself; a subagent saying "done" is not evidence.
+4. Sends each task to the **verifier** agent, which runs Verify and reviews the diff. Only its exact command and raw output count as evidence; the coder saying "done" does not.
 5. Right after each task passes, updates the plan: Status → Done, plus a Progress line such as
    `- 2026-11-05 M1/T1 Done — npm test csv → 12 passed (committed)`.
    Dependents become Ready only then.

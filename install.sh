@@ -268,13 +268,17 @@ install_agent() {
   fi
   local root; root="$(agent_root "$host")"
   local dst="$root/$agent.$(agent_ext "$host")"
+  # Codex ignores symlinked agent files ("agent type is currently not available"), so always copy.
+  local mode="$MODE"; [ "$host" = "codex" ] && mode="copy"
 
   if [ -e "$dst" ] || [ -L "$dst" ]; then
-    if [ "$MODE" = "link" ] && [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$src" ]; then
+    if [ "$mode" = "link" ] && [ -L "$dst" ] && [ "$(readlink -f "$dst")" = "$src" ]; then
       log "  $host: agent $agent already linked -> $dst"
       return 0
     fi
-    if [ "$FORCE" -eq 1 ]; then
+    if [ "$mode" = "copy" ] && ours "$dst"; then
+      run rm -f "$dst"   # our own earlier copy or link: refresh it
+    elif [ "$FORCE" -eq 1 ]; then
       ours "$dst" || warn "$dst was not installed from this repo; replacing because --force was given"
       run rm -f "$dst"
     else
@@ -283,7 +287,7 @@ install_agent() {
   fi
 
   run mkdir -p "$root"
-  if [ "$MODE" = "link" ]; then
+  if [ "$mode" = "link" ]; then
     run ln -s "$src" "$dst"
     log "  $host: linked agent $agent -> $dst"
   else
