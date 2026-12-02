@@ -75,7 +75,7 @@ export const register: Register = on => {
           </Text>
           {p.requirements.map(r => (
             <Text>
-              {`${r.tag === 'Confirmed' ? '●' : '○'} ${r.id} ${r.text}${r.cases ? ` (${r.cases} cases${r.unknown ? `, ${r.unknown} ?` : ''})` : ''}`}
+              {`${r.id} ${r.text}${r.cases ? ` (${r.cases} cases${r.unknown ? `, ${r.unknown} ?` : ''})` : ''}`}
             </Text>
           ))}
           {p.questions.map(q => <Text dimColor>{`? ${q}`}</Text>)}

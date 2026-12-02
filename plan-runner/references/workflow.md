@@ -55,8 +55,8 @@ return { results: results.filter(Boolean), missing }
 Handle results in Graph order, one task at a time:
 
 1. Set the task to `In review`. Bring its changes in with `git merge --squash <branch>` (uncommitted), so the task still lands as one `M1/T2 - <Do>` commit. On a conflict, stop and report; do not resolve it by rewriting another task's work.
-2. Read the diff, then run the task's Verify yourself on the merged code.
+2. Send the merged task to the `verifier` (see the verifier brief in SKILL.md) and accept it only on the evidence rules there.
 3. Pass: update `plan.md` for that task (Status, Progress line, readiness), then commit and push as in SKILL.md's Branches, commits, and PRs, before merging the next branch.
-4. Fail or missing result: retry once with a subagent, then mark `Blocked` with the reason.
+4. Fail or missing result: retry once with the `coder`, then mark `Blocked` with the reason.
 
 The subagent's `passed` field is a hint, never evidence. Workflow run IDs resume only within the same session; `plan.md` Status and Progress are the durable record.

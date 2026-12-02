@@ -92,8 +92,8 @@ test('a plan-writer draft shows as Planning', async ($, on) => {
   for (const surface of ['terminal', 'desktop'] as const) {
     const ui = await $.ui.mount({ ...PANE, surface })
     expect((await ui.find({ type: 'Text', text: /^Planning/ }))?.text).toBe('Planning · clarifying · 2 requirements, 1 open')
-    expect((await ui.find({ type: 'Text', text: /R1/ }))?.text).toBe('● R1 GET /reports/:id with an unknown id returns 404; today it returns 500 (2 cases, 1 ?)')
-    expect((await ui.find({ type: 'Text', text: /R2/ }))?.text).toBe('○ R2 The 404 body names the id')
+    expect((await ui.find({ type: 'Text', text: /R1/ }))?.text).toBe('R1 GET /reports/:id with an unknown id returns 404; today it returns 500 (2 cases, 1 ?)')
+    expect((await ui.find({ type: 'Text', text: /R2/ }))?.text).toBe('R2 The 404 body names the id')
     expect((await ui.find({ type: 'Text', text: /^\? / }))?.text).toBe('? Should a soft-deleted report return 404 or 410? (Open, requester): blocks R1.')
     await ui.unmount()
   }
