@@ -10,9 +10,9 @@ Input ({{source}}): "{{input_quoted}}". Already works: {{existing_behavior}} (`{
 
 ## Requirements
 
-- R1: {{testable_behavior}} — Confirmed (`{{source_file}}:{{line}}`)
-  - {{case}} → {{expected_behavior}}
-- R2: {{testable_behavior}} — Assumed
+- R1: {{actor}} {{does_action}} in {{screen_or_place}} and sees {{visible_result}} — Confirmed (`{{source_file}}:{{line}}`)
+  - {{user_does_x}} → {{user_sees_y}}
+- R2: {{actor}} {{does_action}} and sees {{visible_result}} — Assumed
 
 ## Graph
 

@@ -27,7 +27,7 @@ The rule: **every input becomes requirements, and every task satisfies at least 
 ## Requirements first
 
 1. **Capture the input.** Quote it exactly, with its source (Slack, ticket, meeting, bug report) and who asked, if known. If there is no input text, ask for it and do nothing else. Do not paraphrase yet; paraphrasing early hides ambiguity.
-2. **Write requirements.** Number them `R1`, `R2`, … Each is one testable statement of behavior. A bug becomes the correct behavior plus the reproduction that currently fails ("R1: exporting an empty list returns a header-only CSV; today it returns 500"). A discussion becomes the behaviors it agreed on; anything it left unsettled becomes a question.
+2. **Write requirements.** Number them `R1`, `R2`, … Each is one testable statement of behavior, written from the user's side: who does what, where, and what they see ("R2: In the candidate dossier, a recruiter clicks Advance on an outbound candidate, fills optional Reason and Comments, confirms, and sees an **Advanced** badge that is still there after reload"). Use the product's screen, button, and message names, not code: no file paths, APIs, collections, status enums, or component names in the requirement or its cases; those go in the evidence tag, task Do, or notes. Cases follow the same form: "<user does X> → <user sees Y>" (for example "save fails → dialog stays open with an error, no badge"). A requirement with no visible surface (a job, an API consumer, data integrity) names that actor and the observable outcome instead ("a nightly export consumer receives …"). One behavior per requirement: split a line that needs "and also". A bug becomes the correct behavior plus the reproduction that currently fails ("R1: exporting an empty list returns a header-only CSV; today it returns 500"). A discussion becomes the behaviors it agreed on; anything it left unsettled becomes a question.
 3. **Start the file now.** Write `plan.md` (see [The file](#the-file) for where) with only Goal, Context, Requirements, Open questions (each unresolved point as it is found), and Progress `- Not started`. No milestones or task tables yet: a file without them is a draft that the plan panel shows as Planning and plan-runner refuses to run. Keep it current through the next steps: add cases and Confirmed/Assumed tags as you find them, and when the user answers a question, move it to Decisions (`D1: … because …`) and update the requirement it changes.
 4. **Ground them in code.** Read the models, validations, handlers, permission checks, jobs, flags, and tests the requirement touches. Tag each fact **Confirmed** (`file:line`) or **Assumed**. A conflict between the requirement and the code becomes a question.
 5. **Find the cases.** For a non-trivial requirement, work through [the cases checklist](references/cases.md) (happy and alternate paths, negative and error, data, non-functional). For a small, clear one, the main case and its failure case are enough. Mark each case's expected behavior, or `?` if unknown.
@@ -39,7 +39,7 @@ Use the existing plan directory, or `docs/plans/<plan-slug>/plan.md`. Follow [th
 
 1. **Goal** — one sentence: what a user can do when this is finished.
 2. **Context** — 3–5 lines: the input quoted with its source (the relevant part if it is long; a link alone is not enough, since implementers may not be able to open it), what already works (cited), what is out of scope.
-3. **Requirements** — `R1`, `R2`, … one testable line each, tagged Confirmed (`file:line`) or Assumed, with the cases that change behavior indented below.
+3. **Requirements** — `R1`, `R2`, … one user-perspective line each (actor, action, what they see), tagged Confirmed (`file:line`) or Assumed, with the cases that change behavior indented below as "user does X → sees Y". Code facts stay in the tag, never in the sentence.
 4. **Graph** — one line covering every task, e.g. `M1/T1 → (M1/T2 ∥ M1/T3) → M2/T1`. `→` means "waits for", `∥` means "can run in parallel".
 5. **Milestones** — `## M1: <outcome>`, each with a `**Demo:**` line and one task table. Optional `### M1/T2 notes` below the table.
 6. **Done when** — one checkbox per requirement (`R1 …`), plus milestone demos accepted.
@@ -82,6 +82,7 @@ Leave out step-by-step code changes, names, and internal structure. If notes out
 
 ## Review before delivering
 
+- Read each requirement as the user: it names who acts, where, and what they see, with no file, API, collection, or enum names in the sentence. Rewrite any that fail.
 - Every task has a Req; every requirement is satisfied by at least one task whose Verify checks it.
 - Every task appears in the Graph line, and the Graph matches the Depends column.
 - Dependencies exist, have no cycles, and include every input each task needs.
