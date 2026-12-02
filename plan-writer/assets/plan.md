@@ -10,9 +10,9 @@ Input ({{source}}): "{{input_quoted}}". Already works: {{existing_behavior}} (`{
 
 ## Requirements
 
-- R1: {{actor}} {{does_action}} in {{screen_or_place}} and sees {{visible_result}} — Confirmed (`{{source_file}}:{{line}}`)
+- R1: As a {{who}}, I want {{what}}, so that {{why}} — Confirmed (`{{source_file}}:{{line}}`)
   - {{user_does_x}} → {{user_sees_y}}
-- R2: {{actor}} {{does_action}} and sees {{visible_result}} — Assumed
+- R2: As a {{who}}, I want {{what}}, so that {{why}} — Assumed
 
 ## Graph
 
