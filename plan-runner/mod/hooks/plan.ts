@@ -28,9 +28,10 @@ export function parsePlan(slug: string, text: string): Plan | undefined {
     const sec = /^## (.+)/.exec(line)
     if (sec) section = (sec[1] ?? '').trim()
     if (section === 'Requirements') {
-      const req = /^- (R\d+):\s*(.+?)(?:\s+—\s+(Confirmed|Assumed)\b.*)?$/.exec(line)
+      // Older plans end a requirement with " — Confirmed (`file:line`)" or " — Assumed"; drop it.
+      const req = /^- (R\d+):\s*(.+?)(?:\s+—\s+(?:Confirmed|Assumed)\b.*)?$/.exec(line)
       const last = requirements[requirements.length - 1]
-      if (req) requirements.push({ id: req[1] ?? '', text: req[2] ?? '', tag: req[3] ?? '', cases: 0, unknown: 0 })
+      if (req) requirements.push({ id: req[1] ?? '', text: req[2] ?? '', cases: 0, unknown: 0 })
       else if (last && /^\s+- /.test(line)) {
         last.cases++
         if (/→\s*\?|\?\s*$/.test(line)) last.unknown++
