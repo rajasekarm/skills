@@ -31,9 +31,11 @@ The agents are installed by this repo's `install.sh` (Claude Code: `coder`, `ver
 Repeat until the scope is finished or you must stop:
 
 1. **Pick.** Re-read `plan.md`. Ready tasks are those whose dependencies are all Done and whose notes have no **Open** item. Resume tasks left In progress first: inspect their existing changes and keep useful work; never start a duplicate.
+   - **Early start:** a task whose only unmet dependencies are `In review` (code written, being verified) may also start, in an isolated git worktree with those dependencies' uncommitted diff applied as a patch. It never uses the main working tree, the user's dev server, or live data: it tests on its own port with a copy of any database, and returns its own changes as a patch. Log it in Progress as `started early on <dep>'s patch`.
 2. **Choose the mode** for this batch of Ready tasks in the current milestone:
    - **Subagent** (default): one task at a time with the `coder` agent, in the main working tree.
    - **Workflow**: only when two or more Ready tasks have disjoint Files and no shared migration, contract, or service, commits are allowed, and the Workflow tool is available. Follow [workflow mode](references/workflow.md). If the user asked for serial, never use it.
+   - **Parallel by default:** while a verifier runs, start the next Ready or early-start task instead of waiting, unless the user asked for serial.
 3. **Mark In progress.** Edit those rows' Status before dispatching.
    - **Red first for bugs.** If a task's requirement is a bug (its Verify includes the failing reproduction), run that reproduction before dispatching and record that it fails. If it already passes, stop and report: the bug is not reproduced, so a fix cannot be verified.
 4. **Dispatch** with the brief below.
@@ -44,6 +46,7 @@ Repeat until the scope is finished or you must stop:
    - For a bug task, the reproduction that failed before dispatch must now pass (red, then green).
    - **Pass:** record it in `plan.md` (see Updating the plan), then commit and push if allowed (see [Branches, commits, and PRs](#branches-commits-and-prs)). Only then move to the next task.
    - **Fail:** send the verifier's report back to the `coder` once, then verify again. If it fails again, set `Blocked`, record why, and stop.
+   - **Early-started tasks** are applied onto the main working tree and verified only after their dependencies are Done and committed. If a dependency changed in its fix round, re-apply the patch and recheck before verifying. If a dependency becomes `Blocked`, set the early-started task back to `Draft` and discard its worktree.
 6. **Milestone gate.** When every task in the milestone is Done, run its **Demo** yourself, record the result, and update the milestone PR (Demo pass: mark it ready). Stop and ask the user to accept the milestone by reviewing that PR. Continue to the next milestone only after they accept and say to continue. In auto mode, follow [Auto mode](#auto-mode) instead.
 
 Stop and ask instead of guessing when a task needs an open decision, a subagent reports a blocker, Verify cannot run in this environment, or a change would exceed the task's scope.
