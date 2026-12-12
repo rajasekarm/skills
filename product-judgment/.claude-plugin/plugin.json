@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "product-judgment",
+  "version": "1.0.0",
+  "description": "Decide whether a proposed feature is worth building and at what size, with a clear call, prioritized scope, and explicit exclusions.",
+  "author": {
+    "name": "rajasekarm",
+    "url": "https://github.com/rajasekarm"
+  },
+  "repository": "https://github.com/rajasekarm/skills",
+  "keywords": ["product", "prioritization", "scope", "mvp"],
+  "skills": [
+    "./"
+  ]
+}

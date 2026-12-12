@@ -10,6 +10,13 @@ My personal collection of agent skills. Each top-level folder is one skill that 
 | [knowledge-buckets](knowledge-buckets/SKILL.md) | Keep one file per domain with four buckets: facts (memorize vs. look up), procedures, a 12-box mental model, and a questions log that only grows. | Claude: `/knowledge-buckets` · Codex: `$knowledge-buckets` |
 | [opportunity-discovery](opportunity-discovery/SKILL.md) | Staff engineer's companion: gather system, user, org, and industry signals and rank the top 3 things to build next, with evidence. | Claude: `/opportunity-discovery` · Codex: `$opportunity-discovery` |
 | [first-principles](first-principles/SKILL.md) | Reason from first principles: state the function, split assumptions into real constraints and inherited conventions, challenge each, size the fundamentals, and rebuild alternatives. | Claude: `/first-principles` · Codex: `$first-principles` |
+| [ux-critic](ux-critic/SKILL.md) | Critique a screen or flow: walk the user's task, check states, accessibility, and visual clarity, and return at most seven ranked findings with evidence and fixes. | Claude: `/ux-critic` · Codex: `$ux-critic` |
+| [product-discovery](product-discovery/SKILL.md) | Find the real problem behind a feature request or idea: who has it, what they do today, and what is evidence versus assumption. Returns a one-page problem brief. | Claude: `/product-discovery` · Codex: `$product-discovery` |
+| [product-judgment](product-judgment/SKILL.md) | Decide whether a proposed feature is worth building and at what size, with a clear call, prioritized scope, and explicit exclusions. | Claude: `/product-judgment` · Codex: `$product-judgment` |
+| [design-taste](design-taste/SKILL.md) | Set the visual direction of a UI (hierarchy, typography, spacing, color, density) as concrete values that fit the existing design system. | Claude: `/design-taste` · Codex: `$design-taste` |
+| [simplify-first](simplify-first/SKILL.md) | Find what to remove, merge, default, or postpone in an existing product, feature, or plan, with evidence and what is lost. | Claude: `/simplify-first` · Codex: `$simplify-first` |
+| [engineering-judgment](engineering-judgment/SKILL.md) | Choose a proportionate technical approach between real options, based on actual requirements, failure modes, cost to own, and reversibility. | Claude: `/engineering-judgment` · Codex: `$engineering-judgment` |
+| [product-review](product-review/SKILL.md) | Review a finished feature against its original purpose and acceptance criteria, and return a ship verdict backed by evidence. | Claude: `/product-review` · Codex: `$product-review` |
 
 Run `./install.sh --list` for the live list.
 

@@ -1,0 +1,15 @@
+{
+  "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
+  "name": "product-review",
+  "version": "1.0.0",
+  "description": "Review a finished feature against its original purpose and acceptance criteria, and return a ship verdict backed by evidence.",
+  "author": {
+    "name": "rajasekarm",
+    "url": "https://github.com/rajasekarm"
+  },
+  "repository": "https://github.com/rajasekarm/skills",
+  "keywords": ["review", "acceptance", "quality", "release"],
+  "skills": [
+    "./"
+  ]
+}

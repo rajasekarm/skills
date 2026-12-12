@@ -1,0 +1,4 @@
+interface:
+  display_name: "Product Review"
+  short_description: "Review a finished feature against its original purpose and acceptance criteria, and return a ship verdict backed by evidence"
+  default_prompt: "Use $product-review to check this finished feature against its original purpose and tell me whether it is ready to ship."

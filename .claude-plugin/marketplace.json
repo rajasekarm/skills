@@ -49,6 +49,62 @@
       "version": "1.0.0",
       "category": "productivity",
       "keywords": ["first-principles", "reasoning", "system-design", "architecture", "constraints"]
+    },
+    {
+      "name": "ux-critic",
+      "source": "./ux-critic",
+      "description": "Critique the UX and visual design of an existing screen or flow: walk the user's task, check states, accessibility, and consistency, and return ranked findings with evidence and concrete fixes.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["ux", "usability", "accessibility", "design-review", "ui"]
+    },
+    {
+      "name": "product-discovery",
+      "source": "./product-discovery",
+      "description": "Find the real problem behind a feature request or idea: who has it, what they do today, and what is evidence versus assumption. Returns a one-page problem brief.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["product", "discovery", "problem-framing", "user-needs"]
+    },
+    {
+      "name": "product-judgment",
+      "source": "./product-judgment",
+      "description": "Decide whether a proposed feature is worth building and at what size, with a clear call, prioritized scope, and explicit exclusions.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["product", "prioritization", "scope", "mvp"]
+    },
+    {
+      "name": "design-taste",
+      "source": "./design-taste",
+      "description": "Set the visual direction of a UI (hierarchy, typography, spacing, color, density) as concrete values that fit the existing design system.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["design", "visual-design", "typography", "layout", "ui"]
+    },
+    {
+      "name": "simplify-first",
+      "source": "./simplify-first",
+      "description": "Find what to remove, merge, default, or postpone in an existing product, feature, or plan, with evidence and what is lost.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["simplicity", "scope", "product", "complexity"]
+    },
+    {
+      "name": "engineering-judgment",
+      "source": "./engineering-judgment",
+      "description": "Choose a proportionate technical approach between real options, based on actual requirements, failure modes, cost to own, and reversibility.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["architecture", "trade-offs", "build-vs-buy", "decision"]
+    },
+    {
+      "name": "product-review",
+      "source": "./product-review",
+      "description": "Review a finished feature against its original purpose and acceptance criteria, and return a ship verdict backed by evidence.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["review", "acceptance", "quality", "release"]
     }
   ]
 }
