@@ -1,0 +1,4 @@
+interface:
+  display_name: "System Thinker"
+  short_description: "See the whole system as one architecture diagram, then learn each part and how it connects"
+  default_prompt: "Use $system-thinker to map this whole system as an architecture diagram, show how its parts connect, and tell me what is still unclear."
