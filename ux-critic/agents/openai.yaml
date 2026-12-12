@@ -1,0 +1,4 @@
+interface:
+  display_name: "UX Critic"
+  short_description: "Find what slows users down on a screen or flow, ranked, with evidence and fixes"
+  default_prompt: "Use $ux-critic to critique this screen or flow: walk the main task, check states, accessibility, and visual clarity, and return ranked findings with evidence and concrete fixes."
