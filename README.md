@@ -16,6 +16,7 @@ My personal collection of agent skills. Each top-level folder is one skill that 
 | [design-taste](design-taste/SKILL.md) | Set the visual direction of a UI (hierarchy, typography, spacing, color, density) as concrete values that fit the existing design system. | Claude: `/design-taste` · Codex: `$design-taste` |
 | [simplify-first](simplify-first/SKILL.md) | Find what to remove, merge, default, or postpone in an existing product, feature, or plan, with evidence and what is lost. | Claude: `/simplify-first` · Codex: `$simplify-first` |
 | [engineering-judgment](engineering-judgment/SKILL.md) | Choose a proportionate technical approach between real options, based on actual requirements, failure modes, cost to own, and reversibility. | Claude: `/engineering-judgment` · Codex: `$engineering-judgment` |
+| [engineering-principles](engineering-principles/SKILL.md) | Plan a code change in strict order: question the requirement, delete, simplify, accelerate feedback, then automate. Returns a short change brief. | Claude: `/engineering-principles` · Codex: `$engineering-principles` |
 | [product-review](product-review/SKILL.md) | Review a finished feature against its original purpose and acceptance criteria, and return a ship verdict backed by evidence. | Claude: `/product-review` · Codex: `$product-review` |
 
 Run `./install.sh --list` for the live list.

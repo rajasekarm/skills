@@ -105,6 +105,14 @@
       "version": "1.0.0",
       "category": "productivity",
       "keywords": ["review", "acceptance", "quality", "release"]
+    },
+    {
+      "name": "engineering-principles",
+      "source": "./engineering-principles",
+      "description": "Plan a code change in strict order: question the requirement, delete, simplify, accelerate feedback, then automate. Returns a short change brief.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["principles", "planning", "simplicity", "code-change"]
     }
   ]
 }
