@@ -1,14 +1,14 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "engineering-judgment",
-  "version": "1.0.0",
-  "description": "Choose a proportionate technical approach between real options, based on actual requirements, failure modes, cost to own, and reversibility.",
+  "version": "2.0.0",
+  "description": "Choose a proportionate technical approach: compare real options on requirements, failure modes, cost to own, and reversibility, or rethink an inherited design from first principles.",
   "author": {
     "name": "rajasekarm",
     "url": "https://github.com/rajasekarm"
   },
   "repository": "https://github.com/rajasekarm/skills",
-  "keywords": ["architecture", "trade-offs", "build-vs-buy", "decision"],
+  "keywords": ["architecture", "trade-offs", "build-vs-buy", "decision", "first-principles"],
   "skills": [
     "./"
   ]

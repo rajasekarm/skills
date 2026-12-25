@@ -1,14 +1,14 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "ux-critic",
-  "version": "1.0.0",
-  "description": "Critique the UX and visual design of an existing screen or flow: walk the user's task, check states, accessibility, and consistency, and return ranked findings with evidence and concrete fixes.",
+  "version": "2.0.0",
+  "description": "Critique a screen or flow with ranked findings and fixes, or set its visual direction as concrete values, starting from the existing design system.",
   "author": {
     "name": "rajasekarm",
     "url": "https://github.com/rajasekarm"
   },
   "repository": "https://github.com/rajasekarm/skills",
-  "keywords": ["ux", "usability", "accessibility", "design-review", "ui"],
+  "keywords": ["ux", "usability", "accessibility", "design-review", "visual-design", "ui"],
   "skills": [
     "./"
   ]

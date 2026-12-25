@@ -43,60 +43,28 @@
       "keywords": ["staff-engineer", "platform", "prioritization", "discovery", "roadmap"]
     },
     {
-      "name": "first-principles",
-      "source": "./first-principles",
-      "description": "Reason about an engineering problem from first principles: separate real constraints from inherited conventions, challenge each convention, size the fundamentals, and rebuild alternatives from the constraints alone.",
-      "version": "1.0.0",
-      "category": "productivity",
-      "keywords": ["first-principles", "reasoning", "system-design", "architecture", "constraints"]
-    },
-    {
       "name": "ux-critic",
       "source": "./ux-critic",
-      "description": "Critique the UX and visual design of an existing screen or flow: walk the user's task, check states, accessibility, and consistency, and return ranked findings with evidence and concrete fixes.",
-      "version": "1.0.0",
+      "description": "Critique a screen or flow with ranked findings and fixes, or set its visual direction as concrete values, starting from the existing design system.",
+      "version": "2.0.0",
       "category": "productivity",
-      "keywords": ["ux", "usability", "accessibility", "design-review", "ui"]
-    },
-    {
-      "name": "product-discovery",
-      "source": "./product-discovery",
-      "description": "Find the real problem behind a feature request or idea: who has it, what they do today, and what is evidence versus assumption. Returns a one-page problem brief.",
-      "version": "1.0.0",
-      "category": "productivity",
-      "keywords": ["product", "discovery", "problem-framing", "user-needs"]
+      "keywords": ["ux", "usability", "accessibility", "design-review", "visual-design", "ui"]
     },
     {
       "name": "product-judgment",
       "source": "./product-judgment",
-      "description": "Decide whether a proposed feature is worth building and at what size, with a clear call, prioritized scope, and explicit exclusions.",
-      "version": "1.0.0",
+      "description": "Find the real problem behind a request, decide whether a feature is worth building and at what size, or find what to cut from an existing product or plan, with evidence.",
+      "version": "2.0.0",
       "category": "productivity",
-      "keywords": ["product", "prioritization", "scope", "mvp"]
-    },
-    {
-      "name": "design-taste",
-      "source": "./design-taste",
-      "description": "Set the visual direction of a UI (hierarchy, typography, spacing, color, density) as concrete values that fit the existing design system.",
-      "version": "1.0.0",
-      "category": "productivity",
-      "keywords": ["design", "visual-design", "typography", "layout", "ui"]
-    },
-    {
-      "name": "simplify-first",
-      "source": "./simplify-first",
-      "description": "Find what to remove, merge, default, or postpone in an existing product, feature, or plan, with evidence and what is lost.",
-      "version": "1.0.0",
-      "category": "productivity",
-      "keywords": ["simplicity", "scope", "product", "complexity"]
+      "keywords": ["product", "discovery", "prioritization", "scope", "simplicity"]
     },
     {
       "name": "engineering-judgment",
       "source": "./engineering-judgment",
-      "description": "Choose a proportionate technical approach between real options, based on actual requirements, failure modes, cost to own, and reversibility.",
-      "version": "1.0.0",
+      "description": "Choose a proportionate technical approach: compare real options on requirements, failure modes, cost to own, and reversibility, or rethink an inherited design from first principles.",
+      "version": "2.0.0",
       "category": "productivity",
-      "keywords": ["architecture", "trade-offs", "build-vs-buy", "decision"]
+      "keywords": ["architecture", "trade-offs", "build-vs-buy", "decision", "first-principles"]
     },
     {
       "name": "product-review",
@@ -105,6 +73,14 @@
       "version": "1.0.0",
       "category": "productivity",
       "keywords": ["review", "acceptance", "quality", "release"]
+    },
+    {
+      "name": "engineering-principles",
+      "source": "./engineering-principles",
+      "description": "Plan a code change in strict order: question the requirement, delete, simplify, accelerate feedback, then automate. Returns a short change brief.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "keywords": ["principles", "planning", "simplicity", "code-change"]
     }
   ]
 }

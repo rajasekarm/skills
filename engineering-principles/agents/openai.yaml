@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Principles"
+  short_description: "Plan a code change: question, delete, simplify, accelerate, automate"
+  default_prompt: "Use $engineering-principles to plan this code change and return a short change brief."

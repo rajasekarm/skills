@@ -1,4 +1,0 @@
-interface:
-  display_name: "Simplify First"
-  short_description: "Find what to remove, merge, default, or postpone in an existing product, feature, or plan"
-  default_prompt: "Use $simplify-first to find what can be removed, merged, or postponed here, with evidence and trade-offs."
