@@ -14,6 +14,8 @@ The rule: **every input becomes requirements, and every task satisfies at least 
 ## Principles
 
 - think before coding: ask when unsure, don't silently pick one interpretation and run with it
+- question first: name the underlying problem and check whether the capability already exists; if no change is needed, say so and stop
+- delete before adding: prefer a fix that removes code, dependencies, or abstractions; never delete unrelated code without approval
 - simplicity first: minimum code, any overengineering shows at a glance
 - surgical edits: only touch what's required, don't fix up neighboring code on the way by
 - goal-driven: translate fuzzy instructions into verifiable targets before starting
