@@ -1,4 +1,4 @@
 interface:
   display_name: "Product Judgment"
-  short_description: "Decide whether a proposed feature is worth building and at what size"
-  default_prompt: "Use $product-judgment to decide whether to build this, at what size, and what to leave out."
+  short_description: "Frame a problem, decide what is worth building, or find what to cut"
+  default_prompt: "Use $product-judgment to find the real problem here, decide whether to build this and at what size, or find what can be cut."

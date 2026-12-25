@@ -1,4 +1,4 @@
 interface:
   display_name: "Engineering Judgment"
-  short_description: "Choose a proportionate technical approach between real options"
-  default_prompt: "Use $engineering-judgment to compare these technical options against actual requirements and recommend one."
+  short_description: "Compare technical options, or rethink a design from first principles"
+  default_prompt: "Use $engineering-judgment to compare these technical options, or rethink this design from first principles, and recommend one direction."

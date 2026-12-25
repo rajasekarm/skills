@@ -1,4 +1,0 @@
-interface:
-  display_name: "Design Taste"
-  short_description: "Set the visual direction of a UI (hierarchy, typography, spacing, color, density) as concrete values that fit the existing design system"
-  default_prompt: "Use $design-taste to set a visual direction for this screen, with concrete values that fit the existing design system."

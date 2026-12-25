@@ -1,6 +1,6 @@
 ---
 name: engineering-principles
-description: "Plan a code change by working through five principles in strict order: question the requirement, delete unnecessary complexity, simplify, accelerate feedback, then automate. Returns a short change brief with the smallest correct change, its checks, and its risks, or a finding that no change is needed. Use before a feature, fix, or refactor, or when asked to apply the engineering principles to a change. Not for a full plan.md with milestones and tasks (use plan-writer), for cutting down an existing product or plan (use simplify-first), or for choosing between architectures (use engineering-judgment)."
+description: "Plan a code change by working through five principles in strict order: question the requirement, delete unnecessary complexity, simplify, accelerate feedback, then automate. Returns a short change brief with the smallest correct change, its checks, and its risks, or a finding that no change is needed. Use before a feature, fix, or refactor, or when asked to apply the engineering principles to a change. Not for a full plan.md with milestones and tasks (use plan-writer), for cutting down an existing product or plan (use product-judgment), or for choosing between architectures (use engineering-judgment)."
 ---
 
 # Engineering Principles
