@@ -87,7 +87,8 @@ Leave out step-by-step code changes, names, and internal structure. If notes out
 - Each requirement is a user story the user confirmed, readable by a PM who has never seen the code: no file references, API, collection, or enum names, no Confirmed/Assumed tags. Rewrite any that fail and confirm again.
 - Every task has a Req; every requirement is satisfied by at least one task whose Verify checks it.
 - Every task appears in the Graph line, and the Graph matches the Depends column.
-- Dependencies exist, have no cycles, and include every input each task needs.
+- Dependencies exist, have no cycles, and include every input each task needs. If `plan-runner` is installed next to this skill, run `python3 <plan-runner folder>/scripts/graph.py <plan.md>` and fix every `PROBLEM` line; it also checks the Graph line and Status. It cannot see a missing or fake edge, so check those yourself.
+- The waves it prints are as wide as the work allows: a task that waits without needing an input from its dependency has a fake edge.
 - No Ready task has an unfinished dependency or open decision.
 - Every Verify is concrete; no check is reported as passed unless it was observed.
 - Every test command in Verify targets the task's files; a full suite appears only where it says "full suite".
