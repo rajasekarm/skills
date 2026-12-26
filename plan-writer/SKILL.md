@@ -42,7 +42,7 @@ Use the existing plan directory, or `docs/plans/<plan-slug>/plan.md`. Follow [th
 1. **Goal** — one sentence: what a user can do when this is finished.
 2. **Context** — 3–5 lines: the input quoted with its source (the relevant part if it is long; a link alone is not enough, since implementers may not be able to open it), what already works (cited), what is out of scope.
 3. **Requirements** — the confirmed user stories, `R1: As a <who>, I want <what>, so that <why>`, with acceptance cases indented below as "user does X → sees Y". No file references or tags: written for a PM, not for the code.
-4. **Graph** — one line covering every task, e.g. `M1/T1 → (M1/T2 ∥ M1/T3) → M2/T1`. `→` means "waits for", `∥` means "can run in parallel".
+4. **Graph** — one line covering every task, e.g. `M1/T1 → (M1/T2 ∥ M1/T3) → M2/T1`. `→` means "waits for", `∥` means "can run in parallel". Below it, keep the template's `**Verification:**` line as written: it tells readers how tasks are checked, and the rules themselves stay in `plan-runner`.
 5. **Milestones** — `## M1: <outcome>`, each with a `**Demo:**` line and one task table. Optional `### M1/T2 notes` below the table.
 6. **Done when** — one checkbox per requirement (`R1 …`), plus milestone demos accepted.
 7. **Decisions** — choices already made, including the user's answers from clarification (`D1: … because …`). Omit if empty.

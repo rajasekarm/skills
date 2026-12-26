@@ -18,6 +18,8 @@ Input ({{source}}): "{{input_quoted}}". Already works: {{existing_behavior}} (`{
 
 M1/T1 → (M1/T2 ∥ M1/T3) → M2/T1
 
+**Verification:** each task is built by one agent, then checked by another using its Verify. A failure goes back for a fix a limited number of times, then the task is Blocked. Rules: `plan-runner`.
+
 ## M1: {{first_milestone_outcome}}
 
 **Demo:** {{command_or_action}} shows {{expected_observation}}.
