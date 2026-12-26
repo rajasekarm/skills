@@ -46,7 +46,7 @@ Use the existing plan directory, or `docs/plans/<plan-slug>/plan.md`. Follow [th
 5. **Milestones** — `## M1: <outcome>`, each with a `**Demo:**` line and one task table. Optional `### M1/T2 notes` below the table.
 6. **Done when** — one checkbox per requirement (`R1 …`), plus milestone demos accepted.
 7. **Decisions** — choices already made, including the user's answers from clarification (`D1: … because …`). Omit if empty.
-8. **Open questions** — each with the requirements and tasks it blocks. Write `None` if none.
+8. **Open questions** — each with the requirements and tasks it blocks, tasks written in full (`blocks R2, M1/T2`). Write `None` if none.
 9. **Progress** — write `- Not started`. `plan-runner` appends one verified line per finished task.
 
 No PRD, separate milestone file, per-task files, YAML frontmatter, or agent-only copy.
@@ -87,7 +87,8 @@ Leave out step-by-step code changes, names, and internal structure. If notes out
 - Each requirement is a user story the user confirmed, readable by a PM who has never seen the code: no file references, API, collection, or enum names, no Confirmed/Assumed tags. Rewrite any that fail and confirm again.
 - Every task has a Req; every requirement is satisfied by at least one task whose Verify checks it.
 - Every task appears in the Graph line, and the Graph matches the Depends column.
-- Dependencies exist, have no cycles, and include every input each task needs.
+- Dependencies exist, have no cycles, and include every input each task needs. If `plan-runner` is installed next to this skill, run `python3 <plan-runner folder>/scripts/graph.py <plan.md>` and fix every `PROBLEM` line; it also checks the Graph line and Status. It cannot see a missing or fake edge, so check those yourself.
+- The waves it prints are as wide as the work allows: a task that waits without needing an input from its dependency has a fake edge.
 - No Ready task has an unfinished dependency or open decision.
 - Every Verify is concrete; no check is reported as passed unless it was observed.
 - Every test command in Verify targets the task's files; a full suite appears only where it says "full suite".

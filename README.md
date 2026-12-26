@@ -110,18 +110,18 @@ The plan also has Goal, Context, Done when, Decisions, Open questions, and a Pro
 
 What the coordinator does:
 
-1. Checks the plan and asks once whether it may commit (one commit per verified task).
-2. Picks Ready tasks and sends each to the **coder** agent with a self-contained brief. Agents never edit `plan.md`.
+1. Checks the task graph with [`scripts/graph.py`](plan-runner/scripts/graph.py) (cycles, unknown dependencies, wrong statuses) and asks once whether it may commit (one commit per verified task).
+2. Loops over the graph: picks Ready tasks, longest chain behind them first, and sends each to the **coder** agent with a self-contained brief. Agents never edit `plan.md`.
 3. Uses a **Workflow** (Claude Code) instead when several Ready tasks touch separate files: they are implemented in parallel git worktrees, then merged and verified one by one.
 4. Sends each task to the **verifier** agent, which runs Verify and reviews the diff. Only its exact command and raw output count as evidence; the coder saying "done" does not.
 5. Right after each task passes, updates the plan: Status → Done, plus a Progress line such as
    `- 2026-11-05 M1/T1 Done — npm test csv → 12 passed (committed)`.
    Dependents become Ready only then.
-6. On failure, retries once, then marks the task Blocked with the reason and stops.
+6. On failure, loops: up to 3 fixes after the first try, each told what the earlier ones tried, ending early if the same error comes back. A task that still fails is Blocked, its attempt is kept on a local branch, and the run continues with tasks that do not depend on it. Without commit permission it stops there instead.
 7. At the end of each milestone, runs the Demo and **stops for your acceptance**.
 8. With commit permission (asked once; `auto` implies it): one branch and one PR per milestone, stacked (`plan/<slug>/m1` → base, `m2` → `m1`), one `M1/T2 - <Do>` commit per task. The PR opens as a draft at the first commit with an outcome-first body (requirements, tasks with evidence, Demo) and is marked ready when the Demo passes.
 
-**Auto mode** (`auto`) is for when you planned deeply and want to hand off the rest. The runner commits, pushes, and opens milestone PRs without asking, and continues past a milestone whose Demo passes, logging it as awaiting your acceptance. It still stops on an open decision, a second failure, a Verify it cannot run, or out-of-scope work. It never merges or deploys: you review the PRs at the end.
+**Auto mode** (`auto`) is for when you planned deeply and want to hand off the rest. The runner commits, pushes, and opens milestone PRs without asking, and continues past a milestone whose Demo passes, logging it as awaiting your acceptance. An open decision, a failed fix loop, a Verify it cannot run, or out-of-scope work blocks that task; the run ends when nothing else is ready. It never merges or deploys: you review the PRs at the end.
 
 Rerunning the same command resumes from the plan's Status column and the milestone branch. It never merges or deploys.
 
