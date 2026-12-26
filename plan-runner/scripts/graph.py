@@ -9,6 +9,7 @@ broken (cycle, unknown task, wrong status) and must be fixed before running.
 import re
 import sys
 from graphlib import CycleError, TopologicalSorter
+from pathlib import PurePosixPath
 
 STATUSES = {"Draft", "Ready", "In progress", "In review", "Done", "Blocked"}
 STARTED = {"In progress", "In review", "Done"}
@@ -29,8 +30,26 @@ def cells(line):
     return [s.strip().replace("\1", "|") for s in out.strip().strip("|").split("|")]
 
 
+def depends(cell, milestone):
+    """Split a Depends cell into (tasks here, tasks in other plans, text that is neither)."""
+    deps, external, unread = set(), set(), []
+    if re.match(r"(none\b|[-—]?\s*$)", cell, re.I):
+        return deps, external, ""
+    for part in re.split(r"[,;]|\band\b", cell):
+        part = part.strip(" .`")
+        if re.fullmatch(r"T\d+", part):
+            deps.add(f"{milestone}/{part}")
+        elif re.fullmatch(r"M\d+/T\d+", part):
+            deps.add(part)
+        elif re.fullmatch(r"[\w./-]+/M\d+/T\d+", part):
+            external.add(part)
+        elif part:
+            unread.append(part)
+    return deps, external, ", ".join(unread)
+
+
 def parse(text):
-    tasks, problems, graph, held = {}, [], "", {}
+    tasks, problems, graph, questions, held, accepted = {}, [], "", [], {}, set()
     section = milestone = note = ""
     header = []
     for line in text.splitlines():
@@ -43,9 +62,15 @@ def parse(text):
             note = m[1] if m else ""
         elif section == "Graph":
             graph += line + "\n"
-        elif section == "Open questions" and line.startswith("- "):
-            for ref in re.findall(r"M\d+/T\d+", line.rpartition("blocks")[2] if "blocks" in line else ""):
-                held[ref] = "open question"
+        elif section == "Open questions":
+            if line.startswith("- "):
+                questions.append(line)
+            elif questions and line.strip():  # a wrapped bullet
+                questions[-1] += " " + line.strip()
+        elif section == "Progress":
+            m = re.match(r"- \S+ (M\d+) (accepted\b|Demo passed\b.*auto-continued)", line)
+            if m:
+                accepted.add(m[1])
         elif note and re.match(r"\s*- \*\*Open\b", line):
             held[note] = "open decision in its notes"
         elif milestone and re.match(r"\| *Task *\|", line):
@@ -58,33 +83,56 @@ def parse(text):
                 continue
             if ref in tasks:
                 problems.append(f"{ref}: listed twice")
-            deps, external = set(), set()
-            found = re.findall(r"[\w./-]*\bT\d+\b", row["Depends"])
-            for d in found:
-                if re.fullmatch(r"T\d+", d):
-                    deps.add(f"{milestone}/{d}")
-                elif re.fullmatch(r"M\d+/T\d+", d):
-                    deps.add(d)
-                else:
-                    external.add(d)
-            if not found and row["Depends"].strip(" .").lower() not in {"none", "-", "—", ""}:
-                problems.append(f"{ref}: cannot read Depends '{row['Depends']}'")
+            deps, external, unread = depends(row["Depends"], milestone)
+            if unread:
+                problems.append(f"{ref}: cannot read '{unread}' in Depends")
             tasks[ref] = {
                 "milestone": milestone, "status": row["Status"], "deps": deps, "external": external,
                 "files": set(re.findall(r"`([^`]+)`", row.get("Files", ""))),
+                "req": set(re.findall(r"\bR\d+\b", row.get("Req", ""))),
             }
-    return tasks, problems, graph, held
+    for q in questions:
+        found = re.search(r"\bblocks\b(.*)", q)
+        # "Proposed R9" is work for a later plan; it blocks nothing in this one.
+        if not found or q.startswith("- Proposed "):
+            continue
+        refs = re.findall(r"(?<![\w/-])M\d+/T\d+", found[1])
+        bare = re.findall(r"(?<![\w/-])T\d+", found[1])
+        reqs = set(re.findall(r"\bR\d+\b", found[1]))
+        if bare:
+            problems.append(f"open question blocks {', '.join(bare)}: add the milestone, as in M1/{bare[0]}")
+        elif not refs and reqs:
+            refs = [r for r, t in tasks.items() if t["req"] & reqs]
+        elif not refs and not re.match(r"\W*(none|nothing|no)\b", found[1]):
+            problems.append(f"open question does not say which task it blocks: {q[2:70]}")
+        held.update(dict.fromkeys(refs, "open question"))
+    return tasks, problems, graph, held, accepted
 
 
 def overlap(a, b):
-    """Paths two tasks share; a path ending in / covers everything under it."""
-    return sorted({max(x, y, key=len) for x in a for y in b
-                   if x == y or (x.endswith("/") and y.startswith(x)) or (y.endswith("/") and x.startswith(y))})
+    """Paths two tasks share; a directory covers everything under it."""
+    shared = set()
+    for x in map(PurePosixPath, a):
+        for y in map(PurePosixPath, b):
+            if x == y or x in y.parents or y in x.parents:
+                shared.add(str(max(x, y, key=lambda p: len(p.parts))))
+    return sorted(shared)
+
+
+def milestone_gates(tasks):
+    """Milestones each milestone builds on, directly or through others."""
+    gates = {t["milestone"]: set() for t in tasks.values()}
+    for t in tasks.values():
+        gates[t["milestone"]] |= {tasks[d]["milestone"] for d in t["deps"] if d in tasks} - {t["milestone"]}
+    for _ in gates:
+        for m in gates:
+            gates[m] = gates[m].union(*(gates[g] for g in gates[m]))
+    return gates
 
 
 def analyse(text):
     """Return (problems, report lines)."""
-    tasks, problems, graph, held = parse(text)
+    tasks, problems, graph, held, accepted = parse(text)
     if not tasks:
         return problems + ["no task tables found"], []
     for ref, t in tasks.items():
@@ -127,18 +175,27 @@ def analyse(text):
     def names(status):
         return [r for r, t in tasks.items() if t["status"] == status]
 
-    # Milestones are gated, so only the first unfinished one can offer work.
-    current = next((t["milestone"] for t in tasks.values() if t["status"] != "Done"), None)
+    gates = milestone_gates(tasks)
+    for m in sorted(m for m in gates if m in gates[m]):
+        problems.append(f"{m}: its tasks and another milestone's depend on each other, so neither can finish first")
+    # Work already started on top of a milestone means it was accepted, even in plans without that line.
+    for t in tasks.values():
+        if t["status"] in STARTED:
+            accepted |= gates[t["milestone"]]
+    unfinished = {t["milestone"] for t in tasks.values() if t["status"] != "Done"}
     ready, waits = [], []
     for ref, t in tasks.items():
         if t["status"] not in {"Draft", "Ready"}:
             continue
         reasons = [f"{d} ({tasks[d]['status']})" if d in tasks else d
                    for d in sorted(t["deps"]) if d not in tasks or tasks[d]["status"] != "Done"]
-        reasons += [f"{x} (other plan)" for x in sorted(t["external"])]
+        # This script cannot see other plans: Ready is how the user says that work was accepted.
+        if t["status"] == "Draft":
+            reasons += [f"{x} (other plan; set Ready once accepted)" for x in sorted(t["external"])]
         reasons += [held[ref]] if ref in held else []
-        if not reasons and t["milestone"] != current:
-            reasons = [f"{current} gate"]
+        if not reasons:
+            reasons = [f"{g} is {'not finished' if g in unfinished else 'not accepted'}"
+                       for g in sorted(gates[t["milestone"]]) if g in unfinished or g not in accepted]
         if reasons:
             waits.append(f"  {ref} ← {', '.join(reasons)}")
         else:
@@ -151,8 +208,9 @@ def analyse(text):
         if names(status):
             out.append(f"{status.lower()}: {', '.join(names(status))}")
     out.append("ready: " + (", ".join(f"{r} ({behind[r]} deep behind it)" for r in ready) or "none"))
-    for i, a in enumerate(ready):
-        for b in ready[i + 1:]:
+    flying = names("In progress") + names("In review")
+    for i, a in enumerate(flying + ready):
+        for b in ready[max(0, i + 1 - len(flying)):]:
             shared = overlap(tasks[a]["files"], tasks[b]["files"])
             if shared:
                 out.append(f"  not parallel: {a}, {b} share {', '.join(shared)}")

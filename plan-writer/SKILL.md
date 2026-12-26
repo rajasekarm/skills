@@ -46,7 +46,7 @@ Use the existing plan directory, or `docs/plans/<plan-slug>/plan.md`. Follow [th
 5. **Milestones** — `## M1: <outcome>`, each with a `**Demo:**` line and one task table. Optional `### M1/T2 notes` below the table.
 6. **Done when** — one checkbox per requirement (`R1 …`), plus milestone demos accepted.
 7. **Decisions** — choices already made, including the user's answers from clarification (`D1: … because …`). Omit if empty.
-8. **Open questions** — each with the requirements and tasks it blocks. Write `None` if none.
+8. **Open questions** — each with the requirements and tasks it blocks, tasks written in full (`blocks R2, M1/T2`). Write `None` if none.
 9. **Progress** — write `- Not started`. `plan-runner` appends one verified line per finished task.
 
 No PRD, separate milestone file, per-task files, YAML frontmatter, or agent-only copy.
